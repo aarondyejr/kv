@@ -1,8 +1,4 @@
-use std::collections::HashMap;
-use std::sync::mpsc;
-use std::{io, thread};
-use std::fs::{File, OpenOptions};
-use std::io::{BufRead, BufReader, Write};
+use std::{collections::HashMap, fs::{File, OpenOptions}, io::{self, BufRead, BufReader, Write}, sync::mpsc, thread};
 
 enum AppEvent {
     UserInput(String),
