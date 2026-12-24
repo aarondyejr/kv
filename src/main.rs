@@ -1,4 +1,4 @@
-use std::{collections::HashMap, fs::{File, OpenOptions}, io::{self, BufRead, BufReader, Write}, sync::mpsc, thread};
+use std::{collections::HashMap, fs::File, io::{self, BufRead, BufReader, BufWriter, Write}, sync::mpsc, thread};
 
 enum AppEvent {
     UserInput(String),
@@ -23,9 +23,7 @@ fn main() {
         }
     });
 
-    let data_file = OpenOptions::new().read(true).append(true).create(true).open("data.txt").expect("Unable to open and read data.txt");
-
-    let mut store = HashMap::<String, String>::from_iter(BufReader::new(&data_file).lines().filter_map(|line| {
+    let mut store = BufReader::new(File::open("data.txt").expect("Unable to open data.txt for reading")).lines().filter_map(|line| {
         let lines = line.expect("Unable to read data.txt lines");
         let mut parts = lines.split_whitespace();
 
@@ -34,9 +32,8 @@ fn main() {
         } else {
             None
         }
-    }));
-
-    let mut new_entries = HashMap::new();
+    }).collect::<HashMap<_, _>>();
+    let mut data_file = BufWriter::new(File::open("data.txt").expect("Unable to open data.txt for writing"));
 
     print!("> ");
     io::stdout().flush().unwrap();
@@ -57,7 +54,6 @@ fn main() {
                     },
                     ["set", key, value] => {
                         store.insert(key.to_string(), value.to_string());
-                        new_entries.insert(key.to_string(), value.to_string());
                         println!("Set {key} to {value}");
                     },
                     ["get", key] => {
@@ -79,11 +75,7 @@ fn main() {
         }
     }
 
-    save_data(&new_entries, &data_file);
-}
-
-fn save_data(store: &HashMap<String, String>, mut file: &File) {
     for (key, value) in store {
-        writeln!(file, "{key} {value}").expect("Unable to write to data.txt");
+        writeln!(data_file, "{key} {value}").expect("Unable to write to data.txt");
     }
 }
