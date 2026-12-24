@@ -14,7 +14,7 @@ fn main() {
     let signal_tx = tx.clone();
     ctrlc::set_handler(move || {
         let _ = signal_tx.send(AppEvent::OsShutdown);
-    }).expect("Error setting Ctrl-C handler");
+    }).expect("Unable to set Ctrl-C handler");
 
     let input_tx = tx.clone();
     thread::spawn(move || {
@@ -26,18 +26,14 @@ fn main() {
         }
     });
 
-    let Ok(data_file) = OpenOptions::new().read(true).append(true).create(true).open("data.txt") else {
-        panic!("Failed to open and read data.txt");
-    };
+    let data_file = OpenOptions::new().read(true).append(true).create(true).open("data.txt").expect("Unable to open and read data.txt");
 
     let reader = BufReader::new(&data_file);
 
     let lines = reader.lines();
 
     for line in lines {
-        let Ok(line) = line else {
-            panic!("Failed to line in data.txt");
-        };
+        let line = line.expect("Unable to read data.txt lines");
 
         let mut parts = line.split_whitespace();
 
@@ -52,7 +48,7 @@ fn main() {
     while let Ok(event) = rx.recv() {
         match event {
             AppEvent::OsShutdown => {
-                println!("\nReceived Os close signal...");
+                println!("\nReceived OS close signal...");
                 break;
             }
             AppEvent::UserInput(line) => {
@@ -70,7 +66,7 @@ fn main() {
                     },
                     ["get", key] => {
                         let Some(found) = store.get(key) else {
-                            println!("Keyword not found");
+                            eprintln!("Keyword not found");
                             print!("> ");
                             io::stdout().flush().unwrap();
                             continue;
@@ -92,6 +88,6 @@ fn main() {
 
 fn save_data(store: &HashMap<String, String>, mut file: &File) {
     for (key, value) in store {
-        writeln!(file, "{key} {value}").expect("Failed to write to data.txt");
+        writeln!(file, "{key} {value}").expect("Unable to write to data.txt");
     }
 }
