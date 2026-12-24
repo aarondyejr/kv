@@ -71,7 +71,15 @@ fn main() {
                             println!("{key} => {value}");
                         }
                     },
-                    _ => println!("Unknown command. Use: set <k> <v> | get <k> | list | quit | exit"),
+                    ["help"] => {
+                        println!("help                    Displays this help message");
+                        println!("get <keyword>           Retrieves a value from a keyword");
+                        println!("set <keyword> <value>   Stores a key-value pair");
+                        println!("list                    Lists every key-value pair");
+                        println!("exit                    Exits the program");
+                        println!("quit                    Exits the program");
+                    },
+                    _ => eprintln!("Unknown command. For more information, enter the 'help' command."),
                 }
 
                 print!("> ");
