@@ -45,7 +45,7 @@ fn main() {
                 break;
             }
             AppEvent::UserInput(line) => {
-                let parts = line.trim().splitn(3, ' ').collect::<Vec<_>>();
+                let parts = line.trim().splitn(3, char::is_whitespace).collect::<Vec<_>>();
 
                 match *parts.as_slice() {
                     ["quit"] | ["exit"] => {
@@ -54,7 +54,7 @@ fn main() {
                     },
                     ["set", key, value] => {
                         store.insert(key.to_string(), value.to_string());
-                        println!("Set {key} to {value}");
+                        println!("Set {key} => {value}");
                     },
                     ["get", key] => {
                         let Some(found) = store.get(key) else {
@@ -65,8 +65,13 @@ fn main() {
                         };
 
                         println!("{found}");
-                    }
-                    _ => println!("Unknown command. Use: set <k> <v> | get <k> | quit | exit"),
+                    },
+                    ["list"] => {
+                        for (key, value) in &store {
+                            println!("{key} => {value}");
+                        }
+                    },
+                    _ => println!("Unknown command. Use: set <k> <v> | get <k> | list | quit | exit"),
                 }
 
                 print!("> ");
