@@ -48,7 +48,7 @@ fn main() {
                 break;
             }
             AppEvent::UserInput(line) => {
-                let parts: Vec<&str> = line.trim().splitn(3, ' ').collect();
+                let parts = line.trim().splitn(3, ' ').collect::<Vec<_>>();
 
                 match *parts.as_slice() {
                     ["quit"] | ["exit"] => {
