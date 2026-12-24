@@ -16,7 +16,7 @@ fn main() {
     let input_tx = tx.clone();
     thread::spawn(move || {
         let stdin = io::stdin();
-        for line in stdin.lock().lines().flatten() {
+        for line in stdin.lock().lines().map_while(Result::ok) {
             if input_tx.send(AppEvent::UserInput(line)).is_err() {
                 break;
             }
