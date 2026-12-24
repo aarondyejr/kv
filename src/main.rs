@@ -58,7 +58,7 @@ fn main() {
                     ["set", key, value] => {
                         store.insert(key.to_string(), value.to_string());
                         new_entries.insert(key.to_string(), value.to_string());
-                        println!("Set {} to '{}'", key, value);
+                        println!("Set {key} to {value}");
                     },
                     ["get", key] => {
                         let Some(found) = store.get(key) else {
@@ -68,7 +68,7 @@ fn main() {
                             continue;
                         };
 
-                        println!("{}", found);
+                        println!("{found}");
                     }
                     _ => println!("Unknown command. Use: set <k> <v> | get <k> | quit | exit"),
                 }
