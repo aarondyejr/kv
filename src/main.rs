@@ -7,9 +7,6 @@ enum AppEvent {
 
 fn main() {
     let (tx, rx) = mpsc::channel::<AppEvent>();
-    let mut store: HashMap<String, String> = HashMap::new();
-
-    let mut new_entries: HashMap<String, String> = HashMap::new();
 
     let signal_tx = tx.clone();
     ctrlc::set_handler(move || {
@@ -28,19 +25,18 @@ fn main() {
 
     let data_file = OpenOptions::new().read(true).append(true).create(true).open("data.txt").expect("Unable to open and read data.txt");
 
-    let reader = BufReader::new(&data_file);
-
-    let lines = reader.lines();
-
-    for line in lines {
-        let line = line.expect("Unable to read data.txt lines");
-
-        let mut parts = line.split_whitespace();
+    let mut store = HashMap::<String, String>::from_iter(BufReader::new(&data_file).lines().filter_map(|line| {
+        let lines = line.expect("Unable to read data.txt lines");
+        let mut parts = lines.split_whitespace();
 
         if let (Some(key), Some(val)) = (parts.next(), parts.next()) {
-            store.insert(key.to_string(), val.to_string());
+            Some((key.to_string(), val.to_string()))
+        } else {
+            None
         }
-    }
+    }));
+
+    let mut new_entries = HashMap::new();
 
     print!("> ");
     io::stdout().flush().unwrap();
